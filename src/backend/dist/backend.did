@@ -1,0 +1,189 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   avatar: opt ExternalBlob;
+   bio: text;
+   createdAt: Timestamp;
+   id: UserId;
+   name: text;
+ };
+type UserId = principal;
+type Timestamp = int;
+type ReadingProgress = 
+ record {
+   bookId: BookId;
+   lastChapterId: ChapterId;
+   updatedAt: Timestamp;
+   userId: UserId;
+ };
+type RatingId = nat;
+type Rating = 
+ record {
+   bookId: BookId;
+   createdAt: Timestamp;
+   id: RatingId;
+   stars: nat;
+   userId: UserId;
+ };
+type ExternalBlob = blob;
+type CommentInput = 
+ record {
+   chapterId: ChapterId;
+   content: text;
+   parentId: opt CommentId;
+ };
+type CommentId = nat;
+type Comment = 
+ record {
+   authorId: UserId;
+   chapterId: ChapterId;
+   content: text;
+   createdAt: Timestamp;
+   id: CommentId;
+   likeCount: nat;
+   parentId: opt CommentId;
+ };
+type ChapterInput = 
+ record {
+   content: text;
+   order: nat;
+   title: text;
+ };
+type ChapterId = nat;
+type Chapter = 
+ record {
+   bookId: BookId;
+   content: text;
+   createdAt: Timestamp;
+   id: ChapterId;
+   isEdited: bool;
+   order: nat;
+   publishedAt: opt Timestamp;
+   title: text;
+ };
+type Category = 
+ variant {
+   Adventure;
+   Drama;
+   Fantasy;
+   Horror;
+   Motivation;
+   Mystery;
+   Other: text;
+   Romance;
+   SciFi;
+   Thriller;
+ };
+type BookStatus = 
+ variant {
+   Archived;
+   Draft;
+   Published;
+ };
+type BookRatingSummary = 
+ record {
+   averageRating: float64;
+   bookId: BookId;
+   ratingCount: nat;
+ };
+type BookInput = 
+ record {
+   ageRating: opt AgeRating;
+   category: Category;
+   coverImage: opt ExternalBlob;
+   description: text;
+   language: text;
+   title: text;
+ };
+type BookId = nat;
+type Book = 
+ record {
+   ageRating: opt AgeRating;
+   authorId: UserId;
+   category: Category;
+   coverImage: opt ExternalBlob;
+   createdAt: Timestamp;
+   description: text;
+   id: BookId;
+   language: text;
+   readerCount: nat;
+   status: BookStatus;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type AgeRating = 
+ variant {
+   AllAges;
+   Mature;
+   Teen;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addComment: (input: CommentInput) -> (Comment);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  createBook: (input: BookInput) -> (Book);
+  createChapter: (bookId: BookId, input: ChapterInput) -> (Chapter);
+  deleteBook: (bookId: BookId) -> (bool);
+  deleteChapter: (chapterId: ChapterId) -> (bool);
+  deleteComment: (commentId: CommentId) -> (bool);
+  getBook: (bookId: BookId) -> (opt Book) query;
+  getBookRatingSummary: (bookId: BookId) -> (BookRatingSummary) query;
+  getBooksByAuthor: (authorId: UserId) -> (vec Book) query;
+  getBooksByCategory: (category: Category) -> (vec Book) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getChapter: (chapterId: ChapterId) -> (opt Chapter) query;
+  getChapterComments: (chapterId: ChapterId) -> (vec Comment) query;
+  getChaptersByBook: (bookId: BookId) -> (vec Chapter) query;
+  getContinueReading: () -> (vec ReadingProgress) query;
+  getFeaturedAuthors: (limit: nat) -> (vec UserProfile) query;
+  getMyBooks: () -> (vec Book) query;
+  getMyRating: (bookId: BookId) -> (opt Rating) query;
+  getNewBooks: (limit: nat) -> (vec Book) query;
+  getPopularBooks: (limit: nat) -> (vec Book) query;
+  getReadingProgress: (bookId: BookId) -> (opt ReadingProgress) query;
+  getSavedBooks: () -> (vec BookId) query;
+  getTopRatedBooks: (limit: nat) -> (vec Book) query;
+  getTrendingBooks: (limit: nat) -> (vec Book) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfile) query;
+  isBookSaved: (bookId: BookId) -> (bool) query;
+  isCallerAdmin: () -> (bool) query;
+  likeComment: (commentId: CommentId) -> (bool);
+  rateBook: (bookId: BookId, stars: nat) -> (Rating);
+  removeSavedBook: (bookId: BookId) -> ();
+  saveBookToLibrary: (bookId: BookId) -> ();
+  saveCallerUserProfile: (name: text, bio: text, avatar: opt ExternalBlob) ->
+   ();
+  searchBooks: (keyword: text) -> (vec Book) query;
+  updateBook: (bookId: BookId, input: BookInput) -> (opt Book);
+  updateBookStatus: (bookId: BookId, status: BookStatus) -> (opt Book);
+  updateChapter: (chapterId: ChapterId, input: ChapterInput) -> (opt Chapter);
+  updateReadingProgress: (bookId: BookId, chapterId: ChapterId) -> ();
+}

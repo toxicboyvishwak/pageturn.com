@@ -1,0 +1,27 @@
+{
+  "overview": "A modern, minimal ebook platform where users can browse, read, write, and publish books. Features a Netflix-style homepage with horizontal carousels, a distraction-free reading interface, a full writing dashboard, and a social layer with ratings, comments, and likes.",
+  "features": [
+    "Homepage with trending, new, and popular horizontal carousels",
+    "Dark and light mode with adjustable font size for reading",
+    "Distraction-free reading interface with chapter navigation",
+    "Writing dashboard to create, publish, and edit books and chapters",
+    "5-star rating system, comments, and like/reply on chapters",
+    "Book categories: Romance, Fantasy, Thriller, Sci-Fi, Horror, Motivation",
+    "Author profile pages with published books",
+    "Save books to library and continue reading progress",
+    "Book detail pages with cover, description, ratings, and comments",
+    "User login with Internet Identity"
+  ],
+  "category": "productivity",
+  "tags": [
+    "ebook",
+    "reading",
+    "publishing",
+    "writing",
+    "books",
+    "library",
+    "dark-mode",
+    "social"
+  ],
+  "last_updated": "2026-04-14T10:48:10.501Z"
+}
